@@ -1,0 +1,5 @@
+You should have a zip file in data -> raw -> open it. It should contain 2000.csv - 2025.csv files in folder year-by-year-data csv.
+
+Open src folder, change_years_into_one.py use data_modeling.py to get file. 
+
+It should create file in data -> processed called combined.csv. we will work on that

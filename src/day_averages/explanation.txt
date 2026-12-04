@@ -1,0 +1,5 @@
+#2. Odległość ceny od średniej kroczącej:
+#  $(Close - EMA_{50}) / EMA_{50}$Dlaczego:
+#  Najprostszy i najskuteczniejszy wskaźnik określający reżim rynkowy
+# mówi modelowi, czy spółka jest w trendzie wzrostowym, 
+# czy spadkowym oraz jak mocno jest „rozciągnięta” względem swojej średniej.
