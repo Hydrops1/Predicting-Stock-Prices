@@ -2,9 +2,11 @@ import pandas as pd
 import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
+from calculate_NATR_and_ER import calcNATRandER
 from day_averages.dayavg50 import calc50DayAvg
 from day_averages.dayavg20 import calc20DayAvg
 from day_averages.dayavg5 import calc5DayAvg
+from merge_duplicates import mergeDuplicates
 
 # You should use combined.csv file, for now it is
 # in order to faster read the file
@@ -31,6 +33,7 @@ df = pd.read_csv("../data/raw/year-by-year-data/combined.csv")
 # print(df.isnull().sum())  # for me it was 0, so i proceed
 
 ### Data modeling
+df = mergeDuplicates(df)
 df = df.sort_values(["Ticker", "Date"]).copy()
 df["Stock_Change"] = df["Close"] - df["Open"]
 df["Stock_Change_Pct"] = (df["Stock_Change"] / df["Open"]) * 100
@@ -51,6 +54,7 @@ df.loc[next_day_change.isna(), "Target"] = -1
 df = calc50DayAvg(df)
 df = calc20DayAvg(df)
 df = calc5DayAvg(df)
+df = calcNATRandER(df)
 df.to_csv("../data/processed/combined.csv", index=False)
 
 ### Bridge to production
