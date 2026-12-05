@@ -11,8 +11,9 @@ df = pd.read_csv(file)
 
 df = df.sort_values(["Ticker", "Date"])
 
-prev_close = df.groupby("Ticker")["Close"].shift(1)
+#Calculate Noramlised ATR
 
+prev_close = df.groupby("Ticker")["Close"].shift(1)
 
 df["TR"] = pd.concat([
     df["High"] - df["Low"],
@@ -28,8 +29,25 @@ df["ATR"] = (
 
 df["Normalised_ATR"] = df["ATR"] / df["Close"] * 100
 
-df.drop(columns=["TR", "ATR"]).to_csv(
-    folder / file.name, index=False
+df.drop(columns=["TR", "ATR"], inplace=True)
+
+#Calculate Excess Return
+
+df["Daily Return"] = (
+    df.groupby("Ticker")["Close"].pct_change()
 )
+
+df["Industry Return"] = (
+    df.groupby(["Date", "Industry_Tag"])["Daily Return"]
+      .transform("mean")
+)
+
+df["Excess Return"] = (
+    df["Daily Return"] - df["Industry Return"]
+)
+
+df.drop(columns=["Daily Return", "Industry Return"], inplace=True)
+
+df.to_csv( folder / file.name, index=False)
 
 
