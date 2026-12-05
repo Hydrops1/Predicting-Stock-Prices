@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 from day_averages.dayavg50 import calc50DayAvg
 from day_averages.dayavg20 import calc20DayAvg
 from day_averages.dayavg5 import calc5DayAvg
+from logs_and_RSI.logs_and_RSI import logRet, RSI
 
 # You should use combined.csv file, for now it is
 # in order to faster read the file
@@ -48,9 +49,15 @@ df["Target"] = np.select(
     default=-1
 ).astype("int8")
 df.loc[next_day_change.isna(), "Target"] = -1
+
+# walking averages
 df = calc50DayAvg(df)
 df = calc20DayAvg(df)
 df = calc5DayAvg(df)
-df.to_csv("../data/processed/combined.csv", index=False)
 
+# log ret and rsi
+df = logRet(df)
+df['RSI'] = df.groupby('Brand_Name')['Close'].transform(RSI)
+
+df.to_csv("../data/processed/combined.csv", index=False)
 ### Bridge to production
