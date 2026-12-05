@@ -1,8 +1,5 @@
 Idea: There will be dockerfile added, so that all this could be in 1 file just to run
 
-Open combined_raw.zip and put combined_raw.csv into data\raw folder
+Open year-by-year-data.zip into raw folder. run data_modeling.py from src folder. You should have combined.csv 
 
-Run data_modeling.py that is in src folder
-    Predicting-Stock-Prices\src> python data_modeling.py
-
-In data\processed you should find combined.csv file Thats data 
+file in data/processed folder with data in it.  

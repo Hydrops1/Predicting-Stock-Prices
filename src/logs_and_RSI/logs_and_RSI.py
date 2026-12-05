@@ -11,13 +11,9 @@ def RSI(series):
     rsi = 100 - (100 / (1 + rs))
     return rsi
 
-
 def logRet(df):
-    # Sorting data
-    df=df.sort_values(['Brand_Name','Date']).reset_index(drop=True) 
     # Adding logarithmic returns for 1,5,20 and 50 days
     for days in [1, 5, 20, 50]:
         prev_close = df.groupby('Brand_Name')['Close'].shift(days)
         df[f'LogRet{days}'] = np.log(df['Close'] / prev_close)
     return df
-
