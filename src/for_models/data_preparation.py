@@ -9,8 +9,16 @@ from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
-def prepare_data(data_path="../data/processed/combined.csv", test_size=0.2, random_state=42):
+def prepare_data(data_path="../data/processed/combined.csv", test_size=0.2):
     df = pd.read_csv(data_path)
+
+    # Drops rows where Target == -1
+    df = df[df["Target"] != -1].reset_index(drop=True)
+
+    # Sorts chronologically
+    df["Date"] = pd.to_datetime(df["Date"], utc=True)
+    df = df.sort_values(["Date", "Brand_Name"]).reset_index(drop=True)
+
     excluded_columns = [
         "Date",
         "Brand_Name",
@@ -20,6 +28,7 @@ def prepare_data(data_path="../data/processed/combined.csv", test_size=0.2, rand
 
     X = df.drop(columns=excluded_columns)
     y = df["Target"].astype(int)
+
 
     categorical_features = [
         "Industry_Tag",
@@ -37,14 +46,12 @@ def prepare_data(data_path="../data/processed/combined.csv", test_size=0.2, rand
 
     X = X[numeric_features + categorical_features]
 
-    # Train / Test split
-    X_train, X_test, y_train, y_test = train_test_split(
-        X,
-        y,
-        test_size=test_size,
-        random_state=random_state,
-        stratify=y
-    )
+    # Train / Test - split chronologically
+    split_date = df["Date"].quantile(1 - test_size)
+    train_mask = df["Date"] < split_date
+    test_mask = df["Date"] >= split_date
+    X_train, X_test = X[train_mask], X[test_mask]
+    y_train, y_test = y[train_mask], y[test_mask]
 
     # preprocessing
     numeric_transformer = Pipeline(steps=[
